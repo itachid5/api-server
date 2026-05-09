@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Cloudinary API | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Media Upload Service</p>
+  <h1>Cloudinary Media Upload API</h1>
+  <p class="lead">Upload images, videos, audio, PDFs, and common document files to Cloudinary using one API endpoint.</p>
+</section>
+
+<section class="card">
+  <h2>Endpoint</h2>
+  <dl class="endpoint-list">
+    <dt>URL</dt>
+    <dd><code>POST /api/cloudinary/upload</code></dd>
+    <dt>Content type</dt>
+    <dd><code>multipart/form-data</code></dd>
+    <dt>Required field</dt>
+    <dd><code>file</code> — the media or document file to upload</dd>
+    <dt>Maximum size</dt>
+    <dd>{{ max_upload_size_mb }} MB</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Try it in the browser</h2>
+  <form id="upload-form" class="upload-form">
+    <label for="file">Choose a file</label>
+    <input id="file" name="file" type="file" required>
+    <button type="submit">Upload to Cloudinary</button>
+  </form>
+  <pre id="upload-result" class="result-box" aria-live="polite">Select a file and submit the form to see the response.</pre>
+</section>
+
+<section class="card docs-grid">
+  <div>
+    <h2>Local curl example</h2>
+    <pre><code>curl -X POST "http://localhost:8000/api/cloudinary/upload" \
+  -F "file=@example.jpg"</code></pre>
+  </div>
+  <div>
+    <h2>Render curl example</h2>
+    <pre><code>curl -X POST "https://your-render-app.onrender.com/api/cloudinary/upload" \
+  -F "file=@example.jpg"</code></pre>
+  </div>
+</section>
+
+<section class="card docs-grid">
+  <div>
+    <h2>Success response</h2>
+    <pre><code>{
+  "success": true,
+  "message": "File uploaded successfully",
+  "data": {
+    "secure_url": "https://res.cloudinary.com/example/image/upload/v123/example.jpg",
+    "public_id": "example_public_id",
+    "resource_type": "image",
+    "format": "jpg",
+    "bytes": 123456,
+    "original_filename": "example",
+    "asset_id": "abc123",
+    "width": 1200,
+    "height": 800
+  }
+}</code></pre>
+  </div>
+  <div>
+    <h2>Missing Cloudinary configuration</h2>
+    <pre><code>{
+  "success": false,
+  "message": "Cloudinary configuration is missing. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+}</code></pre>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Environment setup</h2>
+  <p>Create a local <code>.env</code> file or add these variables in the Render dashboard:</p>
+  <pre><code>APP_NAME=API Server
+APP_ENV=development
+PORT=8000
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+MAX_UPLOAD_SIZE_MB=50</code></pre>
+  <p>Secrets must stay in <code>.env</code> locally and in Render environment variables after deployment.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/cloudinary.js') }}"></script>
+{% endblock %}
